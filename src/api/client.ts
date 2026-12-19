@@ -5,7 +5,12 @@ import axios, {
 import { storage } from '../utils/storage';
 import type { ApiSuccessResponse, AuthTokenPair } from '../types/api';
 
-const apiBaseURL = import.meta.env.VITE_API_URL || '/api';
+// Keep local development on Vite's /api proxy. Production always calls the
+// public Laravel API domain, so every API module (including token refresh)
+// uses the same endpoint.
+const apiBaseURL = import.meta.env.PROD
+  ? 'https://api.solvixapp.com/api'
+  : import.meta.env.VITE_API_URL || '/api';
 
 export const apiClient = axios.create({
   baseURL: apiBaseURL,

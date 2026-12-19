@@ -3,6 +3,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './context/AuthContext';
 import { AnalyticsTracker } from './components/common/AnalyticsTracker';
+import { SeoManager } from './components/common/SeoManager';
 import { NotificationListener } from './components/common/NotificationListener';
 import AppRoutes from './routes/AppRoutes';
 
@@ -21,6 +22,7 @@ export default function App() {
       <AuthProvider>
         <BrowserRouter>
           <AnalyticsTracker />
+          <SeoManager />
           <NotificationListener />
           <AppRoutes />
         </BrowserRouter>

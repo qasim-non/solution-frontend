@@ -1,6 +1,6 @@
 {
-  "name": "Tamkkun Tech Portal",
-  "description": "Enterprise b2b web solution portal and admin management system for Tamkkun Tech",
+  "name": "حلول برمجية",
+  "description": "منصة حلول برمجية لتصميم وتطوير المواقع وأنظمة الويب وتطبيقات الجوال وبرامج سطح المكتب بحلول رقمية مخصصة لاحتياجات الأعمال.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
