@@ -20,6 +20,7 @@ export interface DeveloperRegistrationFormState {
   countryCode: string;
   mobileNumber: string;
   cityId: string;
+  isFromYemen: boolean | null;
   isReady: boolean;
   specializationIds: number[];
   technologies: string[];
@@ -39,6 +40,7 @@ export const createInitialRegistrationForm = (): DeveloperRegistrationFormState 
   countryCode: '+967',
   mobileNumber: '',
   cityId: '',
+  isFromYemen: null,
   isReady: true,
   specializationIds: [],
   technologies: [],
@@ -104,7 +106,9 @@ export const validateStep = (
       errors.mobile = 'يرجى إدخال رقم هاتف صحيح (8 إلى 12 رقماً)';
     }
 
-    if (!state.cityId) {
+    if (state.isFromYemen === null) {
+      errors.country_selection = 'يرجى تحديد ما إذا كنت داخل اليمن أم خارجه';
+    } else if (!state.cityId) {
       errors.city_id = 'يرجى اختيار المدينة';
     }
   }
