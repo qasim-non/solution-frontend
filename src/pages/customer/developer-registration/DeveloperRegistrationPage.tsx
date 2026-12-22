@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import {
@@ -50,6 +50,11 @@ export const DeveloperRegistrationPage: React.FC = () => {
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  useEffect(() => {
+    if (formError) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [formError]);
 
   const optionsQuery = useDeveloperRegistrationOptions();
 
@@ -144,6 +149,12 @@ export const DeveloperRegistrationPage: React.FC = () => {
       return;
     }
 
+    if (status === 503) {
+      setFormError(
+        'هذه الميزة تحت الصيانة حالياً. لا تقلق، يمكنك إبقاء هذه الصفحة مفتوحة والعودة لاحقاً لمحاولة إرسال بياناتك مرة أخرى دون الحاجة إلى تعبئتها من جديد.'
+      );
+      return;
+    }
     if (status && status >= 500) {
       setFormError(
         'تعذّر إرسال الطلب بسبب خطأ في الخادم. يرجى المحاولة لاحقاً'
