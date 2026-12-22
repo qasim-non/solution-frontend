@@ -130,6 +130,7 @@ export const PORTFOLIO_ACCEPT = '.pdf,.zip';
  * server-side 422 arrives so the form can jump back to the first invalid step.
  */
 export const FIELD_TO_STEP: Record<string, number> = {
+  country_selection: 0,
   full_name: 0,
   mobile: 0,
   city_id: 0,
