@@ -30,7 +30,7 @@ import { queryKeys } from '../../lib/queryKeys';
 import type { DeveloperDetails } from '../../types/api';
 
 const whatsappHref = (mobile: string): string | null => {
-  const digits = mobile.replace(/\\D/g, '');
+  const digits = mobile.replace(/\D/g, '');
   return digits ? `https://wa.me/${digits}` : null;
 };
 
