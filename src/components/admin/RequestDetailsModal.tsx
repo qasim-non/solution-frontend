@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarDays, ExternalLink, FileText, Phone, X } from 'lucide-react';
+import { CalendarDays, ExternalLink, Phone, X } from 'lucide-react';
 import type { ProjectRequest } from '../../types/api';
 import { RequestStatusBadge } from './StatusBadge';
 
@@ -18,7 +18,7 @@ const systemTypeLabels: Record<string, string> = {
 };
 
 const whatsappHref = (mobile?: string): string | null => {
-  const digits = (mobile ?? '').replace(/\\D/g, '');
+  const digits = (mobile ?? '').replace(/\D/g, '');
   return digits ? `https://wa.me/${digits}` : null;
 };
 
