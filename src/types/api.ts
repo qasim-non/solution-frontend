@@ -231,7 +231,7 @@ export interface UpdateProjectRequestPayload {
 // 6. DASHBOARD
 // ==========================================
 
-export interface OldestRequestSummary {
+export interface LatestRequestSummary {
   id: number;
   project_name: string;
   description: string;
@@ -245,7 +245,7 @@ export interface DashboardData {
   pending_requests: number;
   reviewed_requests: number;
   completed_requests: number;
-  oldest_requests: OldestRequestSummary[];
+  latest_requests: LatestRequestSummary[];
 }
 
 export type GetDashboardResponse = ApiSuccessResponse<DashboardData>;
