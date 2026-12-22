@@ -120,6 +120,13 @@ export interface ContactInfoItem {
 
 export type GetContactInfoResponse = ApiSuccessResponse<ContactInfoItem[]>;
 
+export interface UpdateContactInfoPayload {
+  email?: string;
+  mobile?: string;
+}
+
+export type UpdateContactInfoResponse = GetContactInfoResponse;
+
 export interface PublicStatistics {
   completed_projects: number;
   approved_developers: number;
