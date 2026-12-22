@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Eye,
+  FileText,
   Filter,
   Pencil,
   Plus,
@@ -16,6 +17,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/admin/Asy
 import { PageOptionsRefreshButton } from '../../components/admin/PageOptionsRefreshButton';
 import { Pagination } from '../../components/admin/Pagination';
 import { RequestFormModal } from '../../components/admin/RequestFormModal';
+import { RequestDetailsModal } from '../../components/admin/RequestDetailsModal';
 import { RequestStatusBadge } from '../../components/admin/StatusBadge';
 import { SocialMediaModal } from '../../components/admin/SocialMediaModal';
 import { useRequestPageOptions } from '../../hooks/usePageOptions';
@@ -85,6 +87,7 @@ export const RequestsPage: React.FC = () => {
   const [selectedRequest, setSelectedRequest] = useState<ProjectRequest | null>(null);
 
   const [isSocialOpen, setIsSocialOpen] = useState(false);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [socialAccounts, setSocialAccounts] = useState<SocialMediaAccountItem[]>([]);
 
   const shouldOpenCreate = searchParams.get('create') === '1';
@@ -218,6 +221,11 @@ export const RequestsPage: React.FC = () => {
     setFormMode('edit');
     setSelectedRequest(request);
     setIsFormOpen(true);
+  };
+
+  const openDetails = (request: ProjectRequest) => {
+    setSelectedRequest(request);
+    setIsDetailsOpen(true);
   };
 
   const openSocial = (request: ProjectRequest) => {
@@ -449,6 +457,15 @@ export const RequestsPage: React.FC = () => {
                       <div className="flex flex-wrap justify-end gap-1.5">
                         <button
                           type="button"
+                          onClick={() => openDetails(request)}
+                          className={`${actionButton} bg-primary-fixed text-on-primary-fixed-variant hover:opacity-80`}
+                          title="عرض تفاصيل الطلب"
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          التفاصيل
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => openSocial(request)}
                           className={`${actionButton} bg-primary-fixed text-on-primary-fixed-variant hover:opacity-80`}
                           title="عرض حسابات التواصل"
@@ -535,6 +552,12 @@ export const RequestsPage: React.FC = () => {
         systemTypes={systemTypes}
         onSubmit={(payload) => saveMutation.mutateAsync(payload)}
         onClose={() => setIsFormOpen(false)}
+      />
+
+      <RequestDetailsModal
+        isOpen={isDetailsOpen}
+        onClose={() => setIsDetailsOpen(false)}
+        request={selectedRequest}
       />
 
       <SocialMediaModal
