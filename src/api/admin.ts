@@ -26,6 +26,8 @@ import type {
   CreateDeveloperNoteResponse,
   UpdateAdminAccountRequest,
   UpdateAdminAccountResponse,
+  UpdateContactInfoPayload,
+  UpdateContactInfoResponse,
   UpdateDeveloperReadinessRequest,
   UpdateDeveloperReadinessResponse,
   UpdateDeveloperStatusRequest,
@@ -233,6 +235,17 @@ export const adminApi = {
   getAuditAdmins: async (): Promise<GetAuditAdminsResponse> => {
     const response = await apiClient.get<GetAuditAdminsResponse>(
       '/admin/audit-logs/admins'
+    );
+    return response.data;
+  },
+
+  // Contact information ---------------------------------------------------
+  updateContactInfo: async (
+    payload: UpdateContactInfoPayload
+  ): Promise<UpdateContactInfoResponse> => {
+    const response = await apiClient.put<UpdateContactInfoResponse>(
+      '/admin/contact',
+      payload
     );
     return response.data;
   },
