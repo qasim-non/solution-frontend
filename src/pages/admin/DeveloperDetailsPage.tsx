@@ -29,6 +29,11 @@ import {
 import { queryKeys } from '../../lib/queryKeys';
 import type { DeveloperDetails } from '../../types/api';
 
+const whatsappHref = (mobile: string): string | null => {
+  const digits = mobile.replace(/\\D/g, '');
+  return digits ? `https://wa.me/${digits}` : null;
+};
+
 const labels: Record<string, string> = {
   full_time: 'دوام كامل',
   freelance: 'عمل حر',
@@ -206,7 +211,20 @@ export const DeveloperDetailsPage: React.FC = () => {
                   <div className="grid grid-cols-1 gap-3 text-sm text-on-surface-variant sm:grid-cols-2">
                     <p className="flex items-center gap-2">
                       <Phone className="h-4 w-4 text-primary" />
-                      <span dir="ltr">{developer.mobile}</span>
+                      {whatsappHref(developer.mobile) ? (
+                        <a
+                          href={whatsappHref(developer.mobile) ?? undefined}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          dir="ltr"
+                          className="font-semibold text-primary underline decoration-dotted underline-offset-2 hover:text-primary-container"
+                          aria-label={`فتح محادثة واتساب مع ${developer.full_name}`}
+                        >
+                          {developer.mobile}
+                        </a>
+                      ) : (
+                        <span dir="ltr">{developer.mobile}</span>
+                      )}
                     </p>
                     <p className="flex items-center gap-2">
                       <MapPin className="h-4 w-4 text-primary" />
