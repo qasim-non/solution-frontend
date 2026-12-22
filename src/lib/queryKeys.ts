@@ -19,6 +19,7 @@ const normalizeParams = (
 export const queryKeys = {
   public: {
     statistics: ['public', 'statistics'] as const,
+    contactInfo: ['public', 'contact-info'] as const,
     systemTypes: ['public', 'system-types'] as const,
     cities: ['public', 'cities'] as const,
     developerSpecializations: ['public', 'developer-specializations'] as const,
