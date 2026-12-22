@@ -16,7 +16,7 @@ import { EmptyState, ErrorState } from '../../components/admin/AsyncState';
 import { RequestStatusBadge } from '../../components/admin/StatusBadge';
 import { getApiErrorMessage } from '../../lib/apiErrors';
 import { queryKeys } from '../../lib/queryKeys';
-import type { OldestRequestSummary } from '../../types/api';
+import type { LatestRequestSummary } from '../../types/api';
 
 const statCards = [
   { key: 'total_requests', label: 'إجمالي الطلبات', icon: Database },
@@ -36,7 +36,7 @@ export const DashboardPage: React.FC = () => {
   });
 
   const [selectedRequest, setSelectedRequest] =
-    useState<OldestRequestSummary | null>(null);
+    useState<LatestRequestSummary | null>(null);
 
   const data = dashboardQuery.data;
 
@@ -91,12 +91,12 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <AdminCard
-            title="أقدم الطلبات"
-            subtitle="الطلبات الأقدم التي لم تُعرض بعد في قائمة الفرز الافتراضية"
+            title="أحدث الطلبات"
+            subtitle="أحدث طلبات المشاريع المقدمة على المنصة"
             bodyClassName="p-0"
           >
-            {data.oldest_requests.length === 0 ? (
-              <EmptyState title="لا توجد طلبات قديمة حالياً" />
+            {data.latest_requests.length === 0 ? (
+              <EmptyState title="لا توجد طلبات حديثة حالياً" />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-right text-sm">
@@ -110,7 +110,7 @@ export const DashboardPage: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant/30">
-                    {data.oldest_requests.map((request) => (
+                    {data.latest_requests.map((request) => (
                       <tr
                         key={request.id}
                         className="transition-colors hover:bg-surface-container-low/60"
