@@ -3,8 +3,9 @@ import { customerApi } from '../../api/customer';
 import { Mail, Phone, Send, CheckCircle2 } from 'lucide-react';
 
 export const ContactPage: React.FC = () => {
-  const [contactEmail, setContactEmail] = useState('yqtasheel@gmail.com');
-  const [contactPhone, setContactPhone] = useState('+971 54 544 5786');
+  const [contactInfo, setContactInfo] = useState<{ email: string; mobile: string } | null>(null);
+  const [isLoadingContactInfo, setIsLoadingContactInfo] = useState(true);
+  const [contactInfoError, setContactInfoError] = useState<string | null>(null);
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -15,19 +16,37 @@ export const ContactPage: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    customerApi
-      .getContactInfo()
-      .then((res) => {
-        if (res.data) {
-          res.data.forEach((item) => {
-            if (item.type === 'email') setContactEmail(item.value);
-            if (item.type === 'mobile' || item.type === 'phone') setContactPhone(item.value);
-          });
+    let isMounted = true;
+
+    const loadContactInfo = async () => {
+      try {
+        const response = await customerApi.getContactInfo();
+        const email = response.data.find((item) => item.type === 'email')?.value.trim();
+        const mobile = response.data.find((item) => item.type === 'mobile')?.value.trim();
+
+        if (!email || !mobile) {
+          throw new Error('The server did not return complete contact information.');
         }
-      })
-      .catch(() => {
-        // Keep defaults
-      });
+
+        if (isMounted) {
+          setContactInfo({ email, mobile });
+        }
+      } catch {
+        if (isMounted) {
+          setContactInfoError('تعذر تحميل معلومات الاتصال من الخادم. يرجى المحاولة مرة أخرى لاحقاً.');
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingContactInfo(false);
+        }
+      }
+    };
+
+    void loadContactInfo();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -76,31 +95,47 @@ export const ContactPage: React.FC = () => {
             <h2 className="text-xl font-bold text-[#4b41e1]">معلومات الاتصال</h2>
 
             <div className="space-y-6">
-              {/* Email */}
-              <div className="flex items-start gap-4 group">
-                <div className="w-12 h-12 rounded-xl bg-[#dbe1ff] flex items-center justify-center text-[#004ac6] transition-transform group-hover:scale-105">
-                  <Mail className="w-6 h-6" />
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-[#434655]">البريد الإلكتروني</p>
-                  <p className="text-lg font-bold text-[#191c1e]" dir="ltr">
-                    {contactEmail}
-                  </p>
-                </div>
-              </div>
+              {isLoadingContactInfo && (
+                <p className="text-sm text-[#434655]" role="status">
+                  جاري تحميل معلومات الاتصال...
+                </p>
+              )}
 
-              {/* Phone */}
-              <div className="flex items-start gap-4 group">
-                <div className="w-12 h-12 rounded-xl bg-[#e2dfff] flex items-center justify-center text-[#4b41e1] transition-transform group-hover:scale-105">
-                  <Phone className="w-6 h-6" />
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-[#434655]">الهاتف / الواتساب</p>
-                  <p className="text-lg font-bold text-[#191c1e]" dir="ltr">
-                    {contactPhone}
-                  </p>
-                </div>
-              </div>
+              {contactInfoError && (
+                <p className="text-sm font-semibold text-[#ba1a1a]" role="alert">
+                  {contactInfoError}
+                </p>
+              )}
+
+              {contactInfo && (
+                <>
+                  {/* Email */}
+                  <div className="flex items-start gap-4 group">
+                    <div className="w-12 h-12 rounded-xl bg-[#dbe1ff] flex items-center justify-center text-[#004ac6] transition-transform group-hover:scale-105">
+                      <Mail className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-[#434655]">البريد الإلكتروني</p>
+                      <p className="text-lg font-bold text-[#191c1e]" dir="ltr">
+                        {contactInfo.email}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Phone */}
+                  <div className="flex items-start gap-4 group">
+                    <div className="w-12 h-12 rounded-xl bg-[#e2dfff] flex items-center justify-center text-[#4b41e1] transition-transform group-hover:scale-105">
+                      <Phone className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-[#434655]">الهاتف / الواتساب</p>
+                      <p className="text-lg font-bold text-[#191c1e]" dir="ltr">
+                        {contactInfo.mobile}
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

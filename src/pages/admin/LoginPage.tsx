@@ -1,7 +1,52 @@
 import React, { useState } from 'react';
+import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { User, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
+
+
+const getLoginErrorMessage = (error: unknown): string => {
+  if (!axios.isAxiosError(error)) {
+    return 'حدث خطأ غير متوقع أثناء تسجيل الدخول. يرجى المحاولة لاحقاً.';
+  }
+
+  if (!error.response) {
+    return 'تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت أو إعدادات الاتصال (CORS)، ثم حاول مرة أخرى.';
+  }
+
+  const status = error.response.status;
+  const data = error.response.data as {
+    message?: unknown;
+    errors?: Record<string, string[]>;
+  } | undefined;
+
+  const serverMessage =
+    typeof data?.message === 'string' ? data.message : null;
+
+  if (status === 401) {
+    return 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+  }
+
+  if (status === 422) {
+    const validationMessage = data?.errors
+      ? Object.values(data.errors)
+          .flat()
+          .find((message): message is string => typeof message === 'string')
+      : undefined;
+
+    return validationMessage || serverMessage || 'يرجى التحقق من البيانات المدخلة.';
+  }
+
+  if (status === 429) {
+    return 'تم تجاوز عدد محاولات تسجيل الدخول المسموح بها. يرجى المحاولة لاحقاً.';
+  }
+
+  if (status >= 500) {
+    return 'حدث خطأ في الخادم أثناء تسجيل الدخول. يرجى المحاولة لاحقاً.';
+  }
+
+  return serverMessage || 'تعذر تسجيل الدخول بسبب خطأ في الطلب. يرجى المحاولة مرة أخرى.';
+};
 
 export const LoginPage: React.FC = () => {
   const [username, setUsername] = useState('');
@@ -29,12 +74,7 @@ export const LoginPage: React.FC = () => {
       await login({ username: username.trim(), password }, rememberMe);
       navigate('/dashboard');
     } catch (err: unknown) {
-      if (err && typeof err === 'object' && 'response' in err && err.response && typeof err.response === 'object' && 'data' in err.response) {
-        const data = err.response.data as { message?: string };
-        setErrorMsg(data.message || 'اسم المستخدم أو كلمة المرور غير صحيحة');
-      } else {
-        setErrorMsg('اسم المستخدم أو كلمة المرور غير صحيحة');
-      }
+      setErrorMsg(getLoginErrorMessage(err));
     } finally {
       setLoading(false);
     }
