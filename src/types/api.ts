@@ -396,7 +396,8 @@ export interface DeveloperDocument {
   file_type: 'cv' | 'portfolio' | string;
   mime_type: string;
   file_size: number;
-  download_url: string;
+  scan_status: string;
+  download_url: string | null;
   created_at: string;
 }
 
