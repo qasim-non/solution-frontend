@@ -116,6 +116,10 @@ export const RequestPage: React.FC = () => {
     return errors;
   };
 
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setFormError(null);
@@ -124,6 +128,7 @@ export const RequestPage: React.FC = () => {
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       setFormError('يرجى تصحيح الحقول المحددة ثم إعادة المحاولة');
+      scrollToTop();
       return;
     }
 
@@ -163,6 +168,7 @@ export const RequestPage: React.FC = () => {
         );
       }
       setFormError(getApiErrorMessage(error, 'حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى'));
+      scrollToTop();
     } finally {
       setIsSubmitting(false);
     }
