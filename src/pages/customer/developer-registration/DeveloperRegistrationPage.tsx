@@ -12,6 +12,7 @@ import {
 import { developerApi } from '../../../api/developers';
 import { useDeveloperRegistrationOptions } from '../../../hooks/usePageOptions';
 import { analytics } from '../../../lib/analytics';
+import { getRateLimitErrorMessage } from '../../../lib/apiErrors';
 import type { ApiValidationErrorResponse } from '../../../types/api';
 import {
   DEVELOPER_RESULT_STORAGE_KEY,
@@ -139,12 +140,9 @@ export const DeveloperRegistrationPage: React.FC = () => {
     }
 
     if (status === 429) {
-      const retryAfter = Number(error.response?.headers?.['retry-after']);
-
       setFormError(
-        Number.isFinite(retryAfter) && retryAfter > 0
-          ? `تم استلام عدد كبير من الطلبات. يرجى المحاولة بعد ${retryAfter} ثانية`
-          : 'تم استلام عدد كبير من الطلبات من شبكتك. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى'
+        getRateLimitErrorMessage(error, 'developer') ??
+          'تم استلام عدد كبير من الطلبات. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى'
       );
       return;
     }

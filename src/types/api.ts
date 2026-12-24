@@ -16,10 +16,17 @@ export interface ApiSuccessResponse<T = unknown> {
   data: T;
 }
 
+export interface ApiRateLimitData {
+  limit: number;
+  used: number;
+  remaining: number;
+  retry_at: string;
+}
+
 export interface ApiErrorResponse {
   success: false;
   message: string;
-  data: null;
+  data?: ApiRateLimitData | null;
   errors?: Record<string, string[]>;
 }
 

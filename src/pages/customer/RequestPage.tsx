@@ -2,7 +2,11 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { customerApi } from '../../api/customer';
 import { usePublicSystemTypes } from '../../hooks/usePageOptions';
-import { getValidationErrors, getApiErrorMessage } from '../../lib/apiErrors';
+import {
+  getApiErrorMessage,
+  getRateLimitErrorMessage,
+  getValidationErrors,
+} from '../../lib/apiErrors';
 import { analytics } from '../../lib/analytics';
 import {
   AlertTriangle,
@@ -162,7 +166,10 @@ export const RequestPage: React.FC = () => {
           )
         );
       }
-      setFormError(getApiErrorMessage(error, 'حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى'));
+      setFormError(
+        getRateLimitErrorMessage(error, 'project') ??
+          getApiErrorMessage(error, 'حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى')
+      );
     } finally {
       setIsSubmitting(false);
     }
