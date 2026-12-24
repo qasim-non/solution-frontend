@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { customerApi } from '../../api/customer';
 import { usePublicSystemTypes } from '../../hooks/usePageOptions';
@@ -56,7 +56,18 @@ export const RequestPage: React.FC = () => {
   const [showSocialFields, setShowSocialFields] = useState(true);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [errorScrollRequest, setErrorScrollRequest] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const formErrorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (errorScrollRequest > 0) {
+      formErrorRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }
+  }, [errorScrollRequest]);
 
   const clearError = (key: string) => {
     setFieldErrors((previous) => {
@@ -120,10 +131,6 @@ export const RequestPage: React.FC = () => {
     return errors;
   };
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setFormError(null);
@@ -132,7 +139,7 @@ export const RequestPage: React.FC = () => {
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       setFormError('يرجى تصحيح الحقول المحددة ثم إعادة المحاولة');
-      scrollToTop();
+      setErrorScrollRequest((current) => current + 1);
       return;
     }
 
@@ -175,7 +182,7 @@ export const RequestPage: React.FC = () => {
         getRateLimitErrorMessage(error, 'project') ??
           getApiErrorMessage(error, 'حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى')
       );
-      scrollToTop();
+      setErrorScrollRequest((current) => current + 1);
     } finally {
       setIsSubmitting(false);
     }
@@ -212,8 +219,9 @@ export const RequestPage: React.FC = () => {
         <form onSubmit={handleSubmit} noValidate className="space-y-6 p-6 md:p-8">
           {formError && (
             <div
+              ref={formErrorRef}
               role="alert"
-              className="flex items-start gap-2 rounded-xl bg-error-container p-4 text-sm font-semibold text-on-error-container"
+              className="scroll-mt-24 flex items-start gap-2 rounded-xl bg-error-container p-4 text-sm font-semibold text-on-error-container"
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{formError}</span>
