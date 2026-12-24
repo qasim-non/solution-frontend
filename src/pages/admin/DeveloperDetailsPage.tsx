@@ -27,7 +27,7 @@ import {
   isConflictError,
 } from '../../lib/apiErrors';
 import { queryKeys } from '../../lib/queryKeys';
-import type { DeveloperDetails } from '../../types/api';
+import type { DeveloperDetails, DeveloperDocument } from '../../types/api';
 
 const whatsappHref = (mobile: string): string | null => {
   const digits = mobile.replace(/\D/g, '');
@@ -41,6 +41,54 @@ const labels: Record<string, string> = {
   '10_20': '10–20 ساعة أسبوعياً',
   '20_30': '20–30 ساعة أسبوعياً',
   full_time_40: 'دوام كامل (40 ساعة)',
+};
+
+const getDocumentScanPresentation = (
+  document: DeveloperDocument
+): { label: string; className: string } => {
+  if (document.scan_status === 'clean') {
+    return document.download_url
+      ? {
+          label: 'سليم — اجتاز الفحص',
+          className: 'bg-tertiary-fixed/60 text-on-tertiary-fixed-variant',
+        }
+      : {
+          label: 'اجتاز الفحص، لكن رابط التنزيل غير متاح حالياً',
+          className: 'bg-surface-container-high text-on-surface-variant',
+        };
+  }
+
+  const statuses: Record<string, { label: string; className: string }> = {
+    not_scanned: {
+      label: 'لم يتم فحص الملف — التنزيل غير متاح',
+      className: 'bg-error-container text-on-error-container',
+    },
+    pending: {
+      label: 'بانتظار الفحص',
+      className: 'bg-surface-container-high text-on-surface-variant',
+    },
+    scanning: {
+      label: 'جارٍ فحص الملف',
+      className: 'bg-surface-container-high text-on-surface-variant',
+    },
+    suspicious: {
+      label: 'ملف مشبوه — التنزيل غير متاح',
+      className: 'bg-error-container text-on-error-container',
+    },
+    malicious: {
+      label: 'ملف ضار — التنزيل غير متاح',
+      className: 'bg-error-container text-on-error-container',
+    },
+    failed: {
+      label: 'فشل الفحص — التنزيل غير متاح',
+      className: 'bg-error-container text-on-error-container',
+    },
+  };
+
+  return statuses[document.scan_status] ?? {
+    label: 'حالة الفحص غير معروفة — التنزيل غير متاح',
+    className: 'bg-error-container text-on-error-container',
+  };
 };
 
 export const DeveloperDetailsPage: React.FC = () => {
@@ -317,17 +365,25 @@ export const DeveloperDetailsPage: React.FC = () => {
                           <p className="text-xs text-on-surface-variant">
                             {document.file_type} · {(document.file_size / 1024).toFixed(0)} KB
                           </p>
+                          <p
+                            role="status"
+                            className={`mt-1 inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${getDocumentScanPresentation(document).className}`}
+                          >
+                            {getDocumentScanPresentation(document).label}
+                          </p>
                         </div>
                       </div>
-                      <a
-                        href={document.download_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-2 rounded-lg bg-primary-fixed px-3 py-1.5 text-xs font-bold text-on-primary-fixed-variant hover:opacity-80"
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                        تنزيل
-                      </a>
+                      {document.scan_status === 'clean' && document.download_url && (
+                        <a
+                          href={document.download_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-2 rounded-lg bg-primary-fixed px-3 py-1.5 text-xs font-bold text-on-primary-fixed-variant hover:opacity-80"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          تنزيل
+                        </a>
+                      )}
                     </div>
                   ))}
                 </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { customerApi } from '../../api/customer';
+import { getRateLimitErrorMessage } from '../../lib/apiErrors';
 import { Mail, Phone, Send, CheckCircle2 } from 'lucide-react';
 
 export const ContactPage: React.FC = () => {
@@ -70,8 +71,11 @@ export const ContactPage: React.FC = () => {
       setFullName('');
       setEmail('');
       setTextMessage('');
-    } catch {
-      setErrorMsg('حدث خطأ أثناء إرسال الرسالة. يرجى المحاولة لاحقاً');
+    } catch (error) {
+      setErrorMsg(
+        getRateLimitErrorMessage(error, 'contact') ??
+          'حدث خطأ أثناء إرسال الرسالة. يرجى المحاولة لاحقاً'
+      );
     } finally {
       setIsSubmitting(false);
     }

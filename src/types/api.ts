@@ -16,10 +16,17 @@ export interface ApiSuccessResponse<T = unknown> {
   data: T;
 }
 
+export interface ApiRateLimitData {
+  limit: number;
+  used: number;
+  remaining: number;
+  retry_at: string;
+}
+
 export interface ApiErrorResponse {
   success: false;
   message: string;
-  data: null;
+  data?: ApiRateLimitData | null;
   errors?: Record<string, string[]>;
 }
 
@@ -389,7 +396,8 @@ export interface DeveloperDocument {
   file_type: 'cv' | 'portfolio' | string;
   mime_type: string;
   file_size: number;
-  download_url: string;
+  scan_status: string;
+  download_url: string | null;
   created_at: string;
 }
 
